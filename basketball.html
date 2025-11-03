@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Basketball Hoops</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            display: flex; 
+            flex-direction: column;
+            justify-content: center; 
+            align-items: center; 
+            min-height: 100vh; 
+            background: linear-gradient(135deg, #FF8008 0%, #FFC837 100%);
+            font-family: Arial, sans-serif;
+        }
+        canvas { 
+            background: #87CEEB; 
+            display: block; 
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            cursor: pointer;
+        }
+        #info { color: white; font-size: 24px; font-weight: bold; margin-bottom: 20px; }
+    </style>
+</head>
+<body>
+    <div id="info">Score: 0 | Click to Shoot!</div>
+    <canvas id="gameCanvas"></canvas>
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = 600;
+        canvas.height = 600;
+
+        let ball = { x: 300, y: 550, radius: 15, vx: 0, vy: 0, active: false };
+        let hoop = { x: 450, y: 150, width: 80, height: 5 };
+        let score = 0;
+        const gravity = 0.5;
+
+        function drawHoop() {
+            ctx.strokeStyle = '#ff0000';
+            ctx.lineWidth = 5;
+            ctx.beginPath();
+            ctx.arc(hoop.x, hoop.y, 40, 0, Math.PI, true);
+            ctx.stroke();
+
+            ctx.fillStyle = '#333';
+            ctx.fillRect(hoop.x + 35, hoop.y, 5, 100);
+
+            ctx.strokeStyle = '#fff';
+            ctx.lineWidth = 2;
+            for (let i = 0; i < 5; i++) {
+                ctx.beginPath();
+                ctx.moveTo(hoop.x - 40 + i * 20, hoop.y);
+                ctx.lineTo(hoop.x - 40 + i * 20, hoop.y + 30);
+                ctx.stroke();
+            }
+        }
+
+        function drawBall() {
+            ctx.fillStyle = '#ff6600';
+            ctx.beginPath();
+            ctx.arc(ball.x, ball.y, ball.radius, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.strokeStyle = '#000';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(ball.x - 5, ball.y - 5, 3, 0, Math.PI * 2);
+            ctx.stroke();
+        }
+
+        function updateBall() {
+            if (!ball.active) return;
+
+            ball.vy += gravity;
+            ball.x += ball.vx;
+            ball.y += ball.vy;
+
+            if (ball.y - ball.radius > hoop.y - 5 && ball.y - ball.radius < hoop.y + 5 &&
+                ball.x > hoop.x - 40 && ball.x < hoop.x + 40 && ball.vy > 0) {
+                score++;
+                resetBall();
+            }
+
+            if (ball.y > canvas.height || ball.x < 0 || ball.x > canvas.width) {
+                resetBall();
+            }
+        }
+
+        function resetBall() {
+            ball = { x: 300, y: 550, radius: 15, vx: 0, vy: 0, active: false };
+            hoop.x = Math.random() * 400 + 100;
+        }
+
+        function shoot(power) {
+            if (ball.active) return;
+            
+            const angle = Math.atan2(hoop.y - ball.y, hoop.x - ball.x);
+            ball.vx = Math.cos(angle) * power * 0.15;
+            ball.vy = Math.sin(angle) * power * 0.15;
+            ball.active = true;
+        }
+
+        function gameLoop() {
+            ctx.fillStyle = '#87CEEB';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            drawHoop();
+            drawBall();
+            updateBall();
+
+            document.getElementById('info').textContent = `Score: ${score} | Click to Shoot!`;
+            requestAnimationFrame(gameLoop);
+        }
+
+        canvas.addEventListener('click', () => {
+            const power = 10 + Math.random() * 5;
+            shoot(power);
+        });
+
+        gameLoop();
+    </script>
+</body>
+</html>

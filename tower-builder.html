@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tower Builder</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            display: flex; 
+            flex-direction: column;
+            justify-content: center; 
+            align-items: center; 
+            min-height: 100vh; 
+            background: linear-gradient(135deg, #4FACFE 0%, #00F2FE 100%);
+            font-family: Arial, sans-serif;
+        }
+        canvas { 
+            background: #87CEEB; 
+            display: block; 
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        #info { color: white; font-size: 24px; font-weight: bold; margin-bottom: 20px; }
+    </style>
+</head>
+<body>
+    <div id="info">Height: 0 | Click to Drop</div>
+    <canvas id="gameCanvas"></canvas>
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = 400;
+        canvas.height = 600;
+
+        let blocks = [{ x: 150, y: 550, width: 100, height: 30, color: '#FF6B6B' }];
+        let currentBlock = null;
+        let direction = 1;
+        let speed = 3;
+        let gameActive = true;
+
+        function getRandomColor() {
+            const colors = ['#FF6B6B', '#4ECDC4', '#45B7D1', '#FFA07A', '#98D8C8', '#FFD93D'];
+            return colors[Math.floor(Math.random() * colors.length)];
+        }
+
+        function createNewBlock() {
+            const lastBlock = blocks[blocks.length - 1];
+            currentBlock = {
+                x: 0,
+                y: lastBlock.y - 35,
+                width: lastBlock.width,
+                height: 30,
+                color: getRandomColor(),
+                vx: speed
+            };
+            direction = Math.random() > 0.5 ? 1 : -1;
+        }
+
+        function drawBlocks() {
+            blocks.forEach(block => {
+                ctx.fillStyle = block.color;
+                ctx.fillRect(block.x, block.y, block.width, block.height);
+                ctx.strokeStyle = '#000';
+                ctx.lineWidth = 2;
+                ctx.strokeRect(block.x, block.y, block.width, block.height);
+            });
+        }
+
+        function drawCurrentBlock() {
+            if (currentBlock) {
+                ctx.fillStyle = currentBlock.color;
+                ctx.fillRect(currentBlock.x, currentBlock.y, currentBlock.width, currentBlock.height);
+                ctx.strokeStyle = '#000';
+                ctx.lineWidth = 2;
+                ctx.strokeRect(currentBlock.x, currentBlock.y, currentBlock.width, currentBlock.height);
+            }
+        }
+
+        function updateCurrentBlock() {
+            if (!currentBlock || !gameActive) return;
+
+            currentBlock.x += currentBlock.vx * direction;
+
+            if (currentBlock.x <= 0 || currentBlock.x + currentBlock.width >= canvas.width) {
+                direction *= -1;
+            }
+        }
+
+        function dropBlock() {
+            if (!currentBlock || !gameActive) return;
+
+            const lastBlock = blocks[blocks.length - 1];
+            const overlap = Math.min(currentBlock.x + currentBlock.width, lastBlock.x + lastBlock.width) - 
+                           Math.max(currentBlock.x, lastBlock.x);
+
+            if (overlap <= 0) {
+                gameActive = false;
+                alert(`Game Over! Tower Height: ${blocks.length}`);
+                resetGame();
+                return;
+            }
+
+            currentBlock.x = Math.max(currentBlock.x, lastBlock.x);
+            currentBlock.width = overlap;
+            blocks.push(currentBlock);
+            
+            speed = Math.min(speed + 0.2, 8);
+            currentBlock = null;
+
+            if (blocks.length > 15) {
+                blocks.shift();
+                blocks.forEach(block => block.y += 35);
+            }
+
+            createNewBlock();
+        }
+
+        function resetGame() {
+            blocks = [{ x: 150, y: 550, width: 100, height: 30, color: '#FF6B6B' }];
+            currentBlock = null;
+            direction = 1;
+            speed = 3;
+            gameActive = true;
+            createNewBlock();
+        }
+
+        function gameLoop() {
+            ctx.fillStyle = '#87CEEB';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            drawBlocks();
+            drawCurrentBlock();
+            updateCurrentBlock();
+
+            document.getElementById('info').textContent = `Height: ${blocks.length - 1} | Click to Drop`;
+            requestAnimationFrame(gameLoop);
+        }
+
+        canvas.addEventListener('click', dropBlock);
+        document.addEventListener('keydown', e => {
+            if (e.code === 'Space') dropBlock();
+        });
+
+        createNewBlock();
+        gameLoop();
+    </script>
+</body>
+</html>

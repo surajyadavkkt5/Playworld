@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Color Switch</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            display: flex; 
+            flex-direction: column;
+            justify-content: center; 
+            align-items: center; 
+            min-height: 100vh; 
+            background: linear-gradient(135deg, #667EEA 0%, #764BA2 100%);
+            font-family: Arial, sans-serif;
+        }
+        canvas { 
+            background: #1a1a1a; 
+            display: block; 
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        #info { color: white; font-size: 24px; font-weight: bold; margin-bottom: 20px; }
+    </style>
+</head>
+<body>
+    <div id="info">Score: 0 | Click to Jump</div>
+    <canvas id="gameCanvas"></canvas>
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = 400;
+        canvas.height = 600;
+
+        const colors = ['#FF6B6B', '#4ECDC4', '#FFD93D', '#A8E6CF'];
+        let ball = { x: 200, y: 500, radius: 15, color: colors[0], dy: 0 };
+        let obstacles = [];
+        let score = 0;
+        const gravity = 0.6;
+
+        function createObstacle(y) {
+            const size = 150;
+            obstacles.push({
+                y: y,
+                size: size,
+                rotation: 0,
+                segments: colors.map((color, i) => ({
+                    color: color,
+                    startAngle: (Math.PI * 2 / 4) * i,
+                    endAngle: (Math.PI * 2 / 4) * (i + 1)
+                }))
+            });
+        }
+
+        function drawBall() {
+            ctx.fillStyle = ball.color;
+            ctx.beginPath();
+            ctx.arc(ball.x, ball.y, ball.radius, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        function drawObstacles() {
+            obstacles.forEach(obs => {
+                ctx.save();
+                ctx.translate(canvas.width / 2, obs.y);
+                ctx.rotate(obs.rotation);
+                
+                obs.segments.forEach(seg => {
+                    ctx.strokeStyle = seg.color;
+                    ctx.lineWidth = 15;
+                    ctx.beginPath();
+                    ctx.arc(0, 0, obs.size / 2, seg.startAngle, seg.endAngle);
+                    ctx.stroke();
+                });
+                
+                ctx.restore();
+                obs.rotation += 0.02;
+            });
+        }
+
+        function updateBall() {
+            ball.dy += gravity;
+            ball.y += ball.dy;
+
+            if (ball.y > canvas.height) {
+                resetGame();
+            }
+        }
+
+        function updateObstacles() {
+            obstacles.forEach((obs, index) => {
+                obs.y += 2;
+
+                const dist = Math.hypot(ball.x - canvas.width / 2, ball.y - obs.y);
+                if (dist < obs.size / 2 + ball.radius && dist > obs.size / 2 - ball.radius - 15) {
+                    const angle = Math.atan2(ball.y - obs.y, ball.x - canvas.width / 2);
+                    const normalizedAngle = (angle + Math.PI * 2) % (Math.PI * 2);
+                    const segmentIndex = Math.floor(normalizedAngle / (Math.PI / 2));
+                    
+                    if (colors[segmentIndex] !== ball.color) {
+                        resetGame();
+                    }
+                }
+
+                if (obs.y > canvas.height + 100) {
+                    obstacles.splice(index, 1);
+                    score++;
+                    ball.color = colors[Math.floor(Math.random() * colors.length)];
+                }
+            });
+
+            if (obstacles.length === 0 || obstacles[obstacles.length - 1].y > 200) {
+                createObstacle(-100);
+            }
+        }
+
+        function resetGame() {
+            ball = { x: 200, y: 500, radius: 15, color: colors[0], dy: 0 };
+            obstacles = [];
+            score = 0;
+            createObstacle(100);
+        }
+
+        function jump() {
+            ball.dy = -12;
+        }
+
+        function gameLoop() {
+            ctx.fillStyle = '#1a1a1a';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            updateBall();
+            updateObstacles();
+            drawObstacles();
+            drawBall();
+
+            document.getElementById('info').textContent = `Score: ${score} | Click to Jump`;
+            requestAnimationFrame(gameLoop);
+        }
+
+        canvas.addEventListener('click', jump);
+        document.addEventListener('keydown', e => {
+            if (e.code === 'Space') jump();
+        });
+
+        createObstacle(100);
+        gameLoop();
+    </script>
+</body>
+</html>

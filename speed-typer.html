@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Speed Typer</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            display: flex; 
+            flex-direction: column;
+            justify-content: center; 
+            align-items: center; 
+            min-height: 100vh; 
+            background: linear-gradient(135deg, #667EEA 0%, #764BA2 100%);
+            font-family: 'Courier New', monospace;
+        }
+        #gameContainer {
+            background: white;
+            padding: 3rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            max-width: 800px;
+            width: 90%;
+        }
+        h1 { color: #6C5CE7; text-align: center; margin-bottom: 1rem; }
+        #stats {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 2rem;
+            font-size: 1.2rem;
+            color: #2D3436;
+        }
+        #targetWord {
+            font-size: 3rem;
+            text-align: center;
+            color: #764BA2;
+            margin: 2rem 0;
+            font-weight: bold;
+            min-height: 80px;
+        }
+        #inputBox {
+            width: 100%;
+            padding: 1rem;
+            font-size: 1.5rem;
+            border: 3px solid #6C5CE7;
+            border-radius: 10px;
+            text-align: center;
+            font-family: 'Courier New', monospace;
+        }
+        #inputBox:focus {
+            outline: none;
+            border-color: #764BA2;
+            box-shadow: 0 0 10px rgba(108, 92, 231, 0.5);
+        }
+        .correct { color: #00B894; }
+        .incorrect { color: #FF7675; }
+        #message {
+            text-align: center;
+            margin-top: 1rem;
+            font-size: 1.2rem;
+            min-height: 30px;
+        }
+        .start-btn {
+            background: #6C5CE7;
+            color: white;
+            padding: 1rem 2rem;
+            font-size: 1.2rem;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            margin: 1rem auto;
+            display: block;
+            transition: all 0.3s ease;
+        }
+        .start-btn:hover {
+            background: #764BA2;
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+<body>
+    <div id="gameContainer">
+        <h1>⚡ Speed Typer</h1>
+        <div id="stats">
+            <div>Score: <span id="score">0</span></div>
+            <div>WPM: <span id="wpm">0</span></div>
+            <div>Time: <span id="timer">60</span>s</div>
+        </div>
+        <div id="targetWord"></div>
+        <input type="text" id="inputBox" placeholder="Click Start to begin" disabled>
+        <div id="message"></div>
+        <button class="start-btn" id="startBtn">Start Game</button>
+    </div>
+
+    <script>
+        const words = [
+            'keyboard', 'typing', 'speed', 'practice', 'challenge', 'computer', 'javascript',
+            'program', 'develop', 'website', 'function', 'variable', 'algorithm', 'database',
+            'network', 'internet', 'browser', 'application', 'interface', 'technology',
+            'creative', 'digital', 'software', 'hardware', 'memory', 'processor', 'system'
+        ];
+
+        let score = 0;
+        let timeLeft = 60;
+        let gameActive = false;
+        let currentWord = '';
+        let wordsTyped = 0;
+        let startTime = 0;
+        let gameTimer = null;
+
+        const targetWordEl = document.getElementById('targetWord');
+        const inputBox = document.getElementById('inputBox');
+        const scoreEl = document.getElementById('score');
+        const timerEl = document.getElementById('timer');
+        const wpmEl = document.getElementById('wpm');
+        const messageEl = document.getElementById('message');
+        const startBtn = document.getElementById('startBtn');
+
+        function getRandomWord() {
+            return words[Math.floor(Math.random() * words.length)];
+        }
+
+        function showNewWord() {
+            currentWord = getRandomWord();
+            targetWordEl.textContent = currentWord;
+            inputBox.value = '';
+            messageEl.textContent = '';
+        }
+
+        function calculateWPM() {
+            const timeElapsed = (Date.now() - startTime) / 1000 / 60;
+            const wpm = Math.round(wordsTyped / timeElapsed);
+            return wpm || 0;
+        }
+
+        function startGame() {
+            score = 0;
+            timeLeft = 60;
+            wordsTyped = 0;
+            gameActive = true;
+            startTime = Date.now();
+            
+            scoreEl.textContent = score;
+            timerEl.textContent = timeLeft;
+            wpmEl.textContent = 0;
+            
+            inputBox.disabled = false;
+            inputBox.focus();
+            startBtn.style.display = 'none';
+            
+            showNewWord();
+            
+            // Clear any existing timer
+            if (gameTimer) clearInterval(gameTimer);
+            
+            gameTimer = setInterval(() => {
+                timeLeft--;
+                timerEl.textContent = timeLeft;
+                
+                if (timeLeft <= 0) {
+                    clearInterval(gameTimer);
+                    gameTimer = null;
+                    endGame();
+                }
+            }, 1000);
+        }
+
+        function endGame() {
+            gameActive = false;
+            inputBox.disabled = true;
+            targetWordEl.textContent = 'Game Over!';
+            messageEl.innerHTML = `<span class="correct">Final Score: ${score} | WPM: ${calculateWPM()}</span>`;
+            startBtn.textContent = 'Play Again';
+            startBtn.style.display = 'block';
+        }
+
+        inputBox.addEventListener('input', () => {
+            if (!gameActive) return;
+            
+            const typed = inputBox.value;
+            
+            if (typed === currentWord) {
+                score += currentWord.length;
+                wordsTyped++;
+                scoreEl.textContent = score;
+                wpmEl.textContent = calculateWPM();
+                messageEl.innerHTML = '<span class="correct">✓ Correct!</span>';
+                showNewWord();
+            } else if (currentWord.startsWith(typed)) {
+                inputBox.className = '';
+            } else {
+                inputBox.className = 'incorrect';
+            }
+        });
+
+        startBtn.addEventListener('click', startGame);
+    </script>
+</body>
+</html>

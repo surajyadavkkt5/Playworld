@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Brain Trainer - Star Counter</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            display: flex; 
+            flex-direction: column;
+            justify-content: center; 
+            align-items: center; 
+            min-height: 100vh; 
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: Arial, sans-serif;
+        }
+        #gameContainer {
+            background: white;
+            padding: 3rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            max-width: 800px;
+            width: 90%;
+        }
+        h1 { color: #6C5CE7; text-align: center; margin-bottom: 1rem; }
+        #stats {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 2rem;
+            font-size: 1.2rem;
+            color: #2D3436;
+        }
+        .stat-value {
+            font-weight: bold;
+            color: #6C5CE7;
+        }
+        #displayArea {
+            width: 100%;
+            height: 350px;
+            background: #1a1a2e;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+        .star {
+            position: absolute;
+            font-size: 3rem;
+            animation: twinkle 0.5s ease-in-out;
+        }
+        @keyframes twinkle {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.6; transform: scale(1.2); }
+        }
+        #message {
+            font-size: 2rem;
+            color: white;
+            font-weight: bold;
+        }
+        #inputSection {
+            margin-bottom: 2rem;
+        }
+        #inputSection.hidden {
+            display: none;
+        }
+        #guessInput {
+            width: 150px;
+            padding: 1rem;
+            font-size: 1.5rem;
+            border: 3px solid #6C5CE7;
+            border-radius: 10px;
+            text-align: center;
+            margin-right: 1rem;
+        }
+        #guessInput:focus {
+            outline: none;
+            border-color: #764BA2;
+            box-shadow: 0 0 10px rgba(108, 92, 231, 0.3);
+        }
+        .btn {
+            padding: 1rem 2rem;
+            font-size: 1.2rem;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+        .btn-primary {
+            background: #6C5CE7;
+            color: white;
+        }
+        .btn-primary:hover {
+            background: #764BA2;
+            transform: translateY(-2px);
+        }
+        .btn-success {
+            background: #4caf50;
+            color: white;
+        }
+        .btn-success:hover {
+            background: #45a049;
+        }
+        #feedback {
+            text-align: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            min-height: 40px;
+            margin-bottom: 1rem;
+        }
+        .correct {
+            color: #4caf50;
+        }
+        .incorrect {
+            color: #f44336;
+        }
+        #difficulty {
+            margin-top: 1rem;
+            padding: 1rem;
+            background: #f0f0f0;
+            border-radius: 10px;
+            text-align: center;
+        }
+        #difficulty label {
+            margin-right: 1rem;
+            font-weight: bold;
+        }
+        #difficulty select {
+            padding: 0.5rem;
+            font-size: 1rem;
+            border-radius: 5px;
+            border: 2px solid #6C5CE7;
+        }
+    </style>
+</head>
+<body>
+    <div id="gameContainer">
+        <h1>🧠 Brain Trainer</h1>
+        
+        <div id="stats">
+            <div class="stat">Score: <span class="stat-value" id="score">0</span></div>
+            <div class="stat">Round: <span class="stat-value" id="round">0</span>/10</div>
+            <div class="stat">Streak: <span class="stat-value" id="streak">0</span> 🔥</div>
+        </div>
+
+        <div id="displayArea">
+            <div id="message">Click Start to Begin</div>
+        </div>
+
+        <div id="feedback"></div>
+
+        <div id="inputSection" class="hidden">
+            <input type="number" id="guessInput" placeholder="?" min="1" max="20">
+            <button class="btn btn-success" id="submitBtn">Submit</button>
+        </div>
+
+        <button class="btn btn-primary" id="startBtn">Start Game</button>
+
+        <div id="difficulty">
+            <label>Difficulty:</label>
+            <select id="difficultySelect">
+                <option value="easy">Easy (3-7 stars, 2s)</option>
+                <option value="medium" selected>Medium (5-12 stars, 1.5s)</option>
+                <option value="hard">Hard (8-15 stars, 1s)</option>
+                <option value="expert">Expert (10-20 stars, 0.7s)</option>
+            </select>
+        </div>
+    </div>
+
+    <script>
+        let score = 0;
+        let round = 0;
+        let streak = 0;
+        let correctAnswer = 0;
+        let gameActive = false;
+
+        const displayArea = document.getElementById('displayArea');
+        const messageEl = document.getElementById('message');
+        const inputSection = document.getElementById('inputSection');
+        const guessInput = document.getElementById('guessInput');
+        const submitBtn = document.getElementById('submitBtn');
+        const startBtn = document.getElementById('startBtn');
+        const feedbackEl = document.getElementById('feedback');
+        const scoreEl = document.getElementById('score');
+        const roundEl = document.getElementById('round');
+        const streakEl = document.getElementById('streak');
+        const difficultySelect = document.getElementById('difficultySelect');
+
+        const difficulties = {
+            easy: { min: 3, max: 7, time: 2000 },
+            medium: { min: 5, max: 12, time: 1500 },
+            hard: { min: 8, max: 15, time: 1000 },
+            expert: { min: 10, max: 20, time: 700 }
+        };
+
+        function getDifficulty() {
+            return difficulties[difficultySelect.value];
+        }
+
+        function showStars() {
+            const diff = getDifficulty();
+            correctAnswer = Math.floor(Math.random() * (diff.max - diff.min + 1)) + diff.min;
+            
+            displayArea.innerHTML = '';
+            messageEl.style.display = 'none';
+
+            const usedPositions = [];
+            
+            for (let i = 0; i < correctAnswer; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.textContent = '⭐';
+                
+                let x, y, tooClose;
+                let attempts = 0;
+                do {
+                    tooClose = false;
+                    x = Math.random() * (displayArea.offsetWidth - 60);
+                    y = Math.random() * (displayArea.offsetHeight - 60);
+                    
+                    for (let pos of usedPositions) {
+                        const distance = Math.sqrt(Math.pow(x - pos.x, 2) + Math.pow(y - pos.y, 2));
+                        if (distance < 70) {
+                            tooClose = true;
+                            break;
+                        }
+                    }
+                    attempts++;
+                } while (tooClose && attempts < 50);
+                
+                usedPositions.push({x, y});
+                star.style.left = x + 'px';
+                star.style.top = y + 'px';
+                star.style.animationDelay = (i * 0.05) + 's';
+                
+                displayArea.appendChild(star);
+            }
+
+            setTimeout(() => {
+                displayArea.innerHTML = '';
+                displayArea.appendChild(messageEl);
+                messageEl.textContent = 'How many stars?';
+                messageEl.style.display = 'block';
+                inputSection.classList.remove('hidden');
+                guessInput.value = '';
+                guessInput.focus();
+            }, diff.time);
+        }
+
+        function nextRound() {
+            if (round >= 10) {
+                endGame();
+                return;
+            }
+
+            round++;
+            roundEl.textContent = round;
+            feedbackEl.textContent = '';
+            inputSection.classList.add('hidden');
+            startBtn.style.display = 'none';
+
+            messageEl.textContent = 'Get Ready...';
+            messageEl.style.display = 'block';
+
+            setTimeout(() => {
+                showStars();
+            }, 1000);
+        }
+
+        function checkAnswer() {
+            const guess = parseInt(guessInput.value);
+            
+            if (isNaN(guess) || guess < 1) {
+                feedbackEl.textContent = '⚠️ Please enter a valid number';
+                feedbackEl.className = 'incorrect';
+                return;
+            }
+
+            inputSection.classList.add('hidden');
+
+            if (guess === correctAnswer) {
+                const points = 10 + (streak * 2);
+                score += points;
+                streak++;
+                feedbackEl.innerHTML = `✓ Correct! It was ${correctAnswer} stars<br>+${points} points`;
+                feedbackEl.className = 'correct';
+            } else {
+                streak = 0;
+                feedbackEl.innerHTML = `✗ Wrong! It was ${correctAnswer} stars<br>You guessed ${guess}`;
+                feedbackEl.className = 'incorrect';
+            }
+
+            scoreEl.textContent = score;
+            streakEl.textContent = streak;
+
+            setTimeout(() => {
+                nextRound();
+            }, 2000);
+        }
+
+        function startGame() {
+            score = 0;
+            round = 0;
+            streak = 0;
+            gameActive = true;
+            
+            scoreEl.textContent = score;
+            roundEl.textContent = round;
+            streakEl.textContent = streak;
+            feedbackEl.textContent = '';
+            
+            difficultySelect.disabled = true;
+            nextRound();
+        }
+
+        function endGame() {
+            gameActive = false;
+            difficultySelect.disabled = false;
+            
+            displayArea.innerHTML = '';
+            messageEl.textContent = `Game Complete!`;
+            messageEl.style.display = 'block';
+            displayArea.appendChild(messageEl);
+            
+            feedbackEl.innerHTML = `🏆 Final Score: ${score}<br>Max Streak: ${streak}`;
+            feedbackEl.className = 'correct';
+            
+            startBtn.textContent = 'Play Again';
+            startBtn.style.display = 'block';
+            
+            round = 0;
+            roundEl.textContent = '0';
+        }
+
+        submitBtn.addEventListener('click', checkAnswer);
+        
+        guessInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                checkAnswer();
+            }
+        });
+
+        startBtn.addEventListener('click', () => {
+            startBtn.textContent = 'Start Game';
+            startGame();
+        });
+    </script>
+</body>
+</html>

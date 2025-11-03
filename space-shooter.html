@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Space Shooter</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            display: flex; 
+            flex-direction: column;
+            justify-content: center; 
+            align-items: center; 
+            min-height: 100vh; 
+            background: linear-gradient(135deg, #000000 0%, #0f0f3d 100%);
+            font-family: Arial, sans-serif;
+        }
+        canvas { 
+            background: #000; 
+            display: block; 
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+        #info { color: white; font-size: 24px; font-weight: bold; margin-bottom: 20px; }
+    </style>
+</head>
+<body>
+    <div id="info">Score: 0 | Lives: 3</div>
+    <canvas id="gameCanvas"></canvas>
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = 600;
+        canvas.height = 600;
+
+        let player = { x: 275, y: 550, width: 50, height: 40, speed: 6 };
+        let bullets = [];
+        let enemies = [];
+        let score = 0;
+        let lives = 3;
+        let keys = {};
+
+        function drawPlayer() {
+            ctx.fillStyle = '#00ff00';
+            ctx.beginPath();
+            ctx.moveTo(player.x + player.width / 2, player.y);
+            ctx.lineTo(player.x, player.y + player.height);
+            ctx.lineTo(player.x + player.width, player.y + player.height);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.fillStyle = '#00cc00';
+            ctx.fillRect(player.x + 15, player.y + 20, 20, 10);
+        }
+
+        function drawBullets() {
+            ctx.fillStyle = '#ffff00';
+            bullets.forEach(bullet => {
+                ctx.fillRect(bullet.x, bullet.y, 3, 15);
+            });
+        }
+
+        function drawEnemies() {
+            enemies.forEach(enemy => {
+                ctx.fillStyle = enemy.color;
+                ctx.beginPath();
+                ctx.arc(enemy.x, enemy.y, enemy.radius, 0, Math.PI * 2);
+                ctx.fill();
+                
+                ctx.fillStyle = '#fff';
+                ctx.fillRect(enemy.x - 5, enemy.y - 2, 10, 4);
+            });
+        }
+
+        function spawnEnemy() {
+            if (Math.random() < 0.02) {
+                const colors = ['#ff00ff', '#ff00aa', '#aa00ff', '#ff0080'];
+                enemies.push({
+                    x: Math.random() * (canvas.width - 40) + 20,
+                    y: -20,
+                    radius: 15 + Math.random() * 10,
+                    speed: 2 + Math.random() * 2,
+                    color: colors[Math.floor(Math.random() * colors.length)]
+                });
+            }
+        }
+
+        function updatePlayer() {
+            if (keys['ArrowLeft'] && player.x > 0) player.x -= player.speed;
+            if (keys['ArrowRight'] && player.x < canvas.width - player.width) player.x += player.speed;
+        }
+
+        function updateBullets() {
+            bullets.forEach((bullet, bIndex) => {
+                bullet.y -= 10;
+                if (bullet.y < 0) bullets.splice(bIndex, 1);
+
+                enemies.forEach((enemy, eIndex) => {
+                    const dist = Math.hypot(bullet.x - enemy.x, bullet.y - enemy.y);
+                    if (dist < enemy.radius) {
+                        enemies.splice(eIndex, 1);
+                        bullets.splice(bIndex, 1);
+                        score += 10;
+                    }
+                });
+            });
+        }
+
+        function updateEnemies() {
+            enemies.forEach((enemy, index) => {
+                enemy.y += enemy.speed;
+
+                if (enemy.y > canvas.height) {
+                    enemies.splice(index, 1);
+                    lives--;
+                    if (lives <= 0) {
+                        lives = 3;
+                        score = 0;
+                    }
+                }
+
+                const dist = Math.hypot(player.x + player.width / 2 - enemy.x, 
+                                       player.y + player.height / 2 - enemy.y);
+                if (dist < enemy.radius + 20) {
+                    enemies.splice(index, 1);
+                    lives--;
+                    if (lives <= 0) {
+                        lives = 3;
+                        score = 0;
+                    }
+                }
+            });
+        }
+
+        function shoot() {
+            bullets.push({
+                x: player.x + player.width / 2,
+                y: player.y
+            });
+        }
+
+        function gameLoop() {
+            ctx.fillStyle = '#000';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            ctx.fillStyle = '#fff';
+            for (let i = 0; i < 100; i++) {
+                const x = Math.random() * canvas.width;
+                const y = Math.random() * canvas.height;
+                ctx.fillRect(x, y, 1, 1);
+            }
+
+            spawnEnemy();
+            updatePlayer();
+            updateBullets();
+            updateEnemies();
+            drawPlayer();
+            drawBullets();
+            drawEnemies();
+
+            document.getElementById('info').textContent = `Score: ${score} | Lives: ${lives}`;
+            requestAnimationFrame(gameLoop);
+        }
+
+        document.addEventListener('keydown', e => {
+            keys[e.key] = true;
+            if (e.code === 'Space') shoot();
+        });
+
+        document.addEventListener('keyup', e => keys[e.key] = false);
+
+        gameLoop();
+    </script>
+</body>
+</html>

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PlayWorld - Free 2D Games Hub</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="logo">
+                <a href="index.html" style="text-decoration: none; color: inherit;">
+                    <h1>🎮 PlayWorld</h1>
+                </a>
+            </div>
+            <nav class="nav">
+                <a href="index.html" class="nav-link active">Home</a>
+                <a href="games-list.html" class="nav-link">All Games</a>
+                <a href="about.html" class="nav-link">About</a>
+                <a href="contact.html" class="nav-link">Contact</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="container">
+            <h2 class="hero-title">Welcome to PlayWorld!</h2>
+            <p class="hero-subtitle">Play the best 31 free 2D games directly in your browser</p>
+            <div class="search-container">
+                <input type="text" id="searchBar" class="search-bar" placeholder="🔍 Search for games...">
+            </div>
+            <button id="randomGameBtn" class="btn-primary">🎲 Play Random Game</button>
+        </div>
+    </section>
+
+    <!-- Category Filters -->
+    <section class="filters">
+        <div class="container">
+            <button class="filter-btn active" data-category="all">All Games</button>
+            <button class="filter-btn" data-category="action">Action</button>
+            <button class="filter-btn" data-category="puzzle">Puzzle</button>
+            <button class="filter-btn" data-category="racing">Racing</button>
+            <button class="filter-btn" data-category="arcade">Arcade</button>
+            <button class="filter-btn" data-category="adventure">Adventure</button>
+        </div>
+    </section>
+
+    <!-- Games Grid -->
+    <section class="games-section">
+        <div class="container">
+            <div id="gamesGrid" class="games-grid">
+                <!-- Games will be dynamically loaded here -->
+            </div>
+            <div id="noResults" class="no-results" style="display: none;">
+                <p>No games found. Try a different search or filter!</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Game Modal -->
+    <div id="gameModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalGameTitle"></h3>
+                <button class="close-btn" id="closeModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <iframe id="gameFrame" frameborder="0" allowfullscreen></iframe>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>Contact: <a href="mailto:surajyadavkkt5@gmail.com" style="color: #FFD93D; text-decoration: none;">surajyadavkkt5@gmail.com</a></p>
+            <p style="margin-top: 0.5rem;"><a href="privacy-policy.html" style="color: #A29BFE; text-decoration: none;">Privacy Policy</a></p>
+        </div>
+    </footer>
+
+    <script src="js/games-data.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>

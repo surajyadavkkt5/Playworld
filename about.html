@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About - PlayWorld</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        .about-section {
+            max-width: 800px;
+            margin: 3rem auto;
+            padding: 2rem;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+            animation: fadeInUp 0.8s ease-out;
+        }
+
+        .about-section h2 {
+            color: #6C5CE7;
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        .about-section h3 {
+            color: #764BA2;
+            font-size: 1.5rem;
+            margin-top: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        .about-section p {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            color: #2D3436;
+            margin-bottom: 1rem;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .feature-card {
+            text-align: center;
+            padding: 1.5rem;
+            background: linear-gradient(135deg, #667EEA 0%, #764BA2 100%);
+            border-radius: 10px;
+            color: white;
+            transition: transform 0.3s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .feature-icon {
+            font-size: 3rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .feature-title {
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        .back-btn {
+            display: inline-block;
+            margin-top: 2rem;
+            padding: 1rem 2rem;
+            background: #6C5CE7;
+            color: white;
+            text-decoration: none;
+            border-radius: 50px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .back-btn:hover {
+            background: #764BA2;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="logo">
+                <a href="index.html" style="text-decoration: none; color: inherit;">
+                    <h1>🎮 PlayWorld</h1>
+                </a>
+            </div>
+            <nav class="nav">
+                <a href="index.html" class="nav-link">Home</a>
+                <a href="games-list.html" class="nav-link">All Games</a>
+                <a href="about.html" class="nav-link active">About</a>
+                <a href="contact.html" class="nav-link">Contact</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- About Section -->
+    <section class="about-section">
+        <h2>🎮 About PlayWorld</h2>
+        
+        <p>
+            Welcome to <strong>PlayWorld</strong> — your ultimate destination for free 2D web gaming! 
+            We're a free, open-source gaming hub that brings you the best browser-based games, 
+            all powered by cutting-edge web technologies and artificial intelligence.
+        </p>
+
+        <h3>🌟 What is PlayWorld?</h3>
+        <p>
+            PlayWorld is a modern, lightweight gaming platform built entirely with HTML5, CSS3, and JavaScript. 
+            No downloads required, no installations needed — just pure gaming fun directly in your browser! 
+            Our mission is to provide accessible, entertaining games to players of all ages, completely free.
+        </p>
+
+        <h3>✨ Key Features</h3>
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">🎯</div>
+                <div class="feature-title">31+ Free Games</div>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">📱</div>
+                <div class="feature-title">Fully Responsive</div>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🚀</div>
+                <div class="feature-title">Instant Play</div>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🔍</div>
+                <div class="feature-title">Smart Search</div>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🎨</div>
+                <div class="feature-title">Beautiful UI</div>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">💯</div>
+                <div class="feature-title">100% Free</div>
+            </div>
+        </div>
+
+        <h3>🎮 Our Game Collection</h3>
+        <p>
+            From classic arcade games like <strong>Tetris</strong> and <strong>Snake</strong> to exciting 
+            action games like <strong>Space Invaders</strong> and <strong>Space Shooter</strong>, we offer 
+            a diverse collection spanning multiple genres:
+        </p>
+        <ul style="font-size: 1.1rem; line-height: 2; margin-left: 2rem;">
+            <li><strong>Arcade</strong> — Fast-paced, addictive classics</li>
+            <li><strong>Puzzle</strong> — Brain-teasing challenges</li>
+            <li><strong>Action</strong> — Thrilling gameplay experiences</li>
+            <li><strong>Racing</strong> — Speed and competition</li>
+            <li><strong>Adventure</strong> — Explore and conquer</li>
+        </ul>
+
+        <h3>🤖 Powered by AI</h3>
+        <p>
+            PlayWorld was created with the assistance of advanced artificial intelligence, 
+            demonstrating how AI can help build useful, entertaining, and accessible web applications. 
+            Every line of code, every game, and every design element was crafted to provide 
+            the best user experience possible.
+        </p>
+
+        <h3>🌍 Why PlayWorld?</h3>
+        <p>
+            <strong>✓ No Registration</strong> — Start playing immediately<br>
+            <strong>✓ No Ads</strong> — Uninterrupted gaming experience<br>
+            <strong>✓ No Cost</strong> — Completely free forever<br>
+            <strong>✓ No Downloads</strong> — Play directly in your browser<br>
+            <strong>✓ Open Source</strong> — Built with transparency and love
+        </p>
+
+        <h3>📬 Future Updates</h3>
+        <p>
+            We're constantly working to improve PlayWorld and add more games to our collection. 
+            Stay tuned for updates, new features, and even more exciting gaming experiences!
+        </p>
+
+        <div class="text-center">
+            <a href="index.html" class="back-btn">🎮 Back to Games</a>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>Contact: <a href="mailto:surajyadavkkt5@gmail.com" style="color: #FFD93D; text-decoration: none;">surajyadavkkt5@gmail.com</a></p>
+            <p style="margin-top: 0.5rem;"><a href="privacy-policy.html" style="color: #A29BFE; text-decoration: none;">Privacy Policy</a></p>
+        </div>
+    </footer>
+</body>
+</html>

@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dodge Blocks</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            display: flex; 
+            flex-direction: column;
+            justify-content: center; 
+            align-items: center; 
+            min-height: 100vh; 
+            background: linear-gradient(135deg, #FF0099 0%, #493240 100%);
+            font-family: Arial, sans-serif;
+        }
+        canvas { 
+            background: #2d2d2d; 
+            display: block; 
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+        #info { color: white; font-size: 24px; font-weight: bold; margin-bottom: 20px; }
+    </style>
+</head>
+<body>
+    <div id="info">Score: 0 | Use Arrow Keys</div>
+    <canvas id="gameCanvas"></canvas>
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = 600;
+        canvas.height = 600;
+
+        let player = { x: 275, y: 550, size: 30, speed: 6 };
+        let blocks = [];
+        let score = 0;
+        let keys = {};
+        let gameSpeed = 2;
+
+        function drawPlayer() {
+            ctx.fillStyle = '#00ff00';
+            ctx.fillRect(player.x, player.y, player.size, player.size);
+            
+            ctx.fillStyle = '#00cc00';
+            ctx.fillRect(player.x + 5, player.y + 5, player.size - 10, player.size - 10);
+
+            ctx.fillStyle = '#000';
+            ctx.fillRect(player.x + 8, player.y + 8, 5, 5);
+            ctx.fillRect(player.x + 17, player.y + 8, 5, 5);
+        }
+
+        function drawBlocks() {
+            blocks.forEach(block => {
+                ctx.fillStyle = block.color;
+                ctx.fillRect(block.x, block.y, block.size, block.size);
+                
+                ctx.strokeStyle = '#fff';
+                ctx.lineWidth = 2;
+                ctx.strokeRect(block.x, block.y, block.size, block.size);
+            });
+        }
+
+        function spawnBlock() {
+            if (Math.random() < 0.03) {
+                const colors = ['#ff0000', '#ff3333', '#cc0000', '#ff6666'];
+                blocks.push({
+                    x: Math.random() * (canvas.width - 50),
+                    y: -50,
+                    size: 30 + Math.random() * 30,
+                    speed: gameSpeed + Math.random() * 2,
+                    color: colors[Math.floor(Math.random() * colors.length)]
+                });
+            }
+        }
+
+        function updatePlayer() {
+            if (keys['ArrowLeft'] && player.x > 0) player.x -= player.speed;
+            if (keys['ArrowRight'] && player.x < canvas.width - player.size) player.x += player.speed;
+            if (keys['ArrowUp'] && player.y > 0) player.y -= player.speed;
+            if (keys['ArrowDown'] && player.y < canvas.height - player.size) player.y += player.speed;
+        }
+
+        function updateBlocks() {
+            blocks.forEach((block, index) => {
+                block.y += block.speed;
+
+                if (block.y > canvas.height) {
+                    blocks.splice(index, 1);
+                    score++;
+                    if (score % 10 === 0) gameSpeed += 0.5;
+                }
+
+                if (player.x < block.x + block.size &&
+                    player.x + player.size > block.x &&
+                    player.y < block.y + block.size &&
+                    player.y + player.size > block.y) {
+                    resetGame();
+                }
+            });
+        }
+
+        function resetGame() {
+            player = { x: 275, y: 550, size: 30, speed: 6 };
+            blocks = [];
+            score = 0;
+            gameSpeed = 2;
+        }
+
+        function gameLoop() {
+            ctx.fillStyle = '#2d2d2d';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            ctx.strokeStyle = '#444';
+            for (let i = 0; i < canvas.height; i += 50) {
+                ctx.beginPath();
+                ctx.moveTo(0, i);
+                ctx.lineTo(canvas.width, i);
+                ctx.stroke();
+            }
+
+            spawnBlock();
+            updatePlayer();
+            updateBlocks();
+            drawPlayer();
+            drawBlocks();
+
+            document.getElementById('info').textContent = `Score: ${score} | Use Arrow Keys`;
+            requestAnimationFrame(gameLoop);
+        }
+
+        document.addEventListener('keydown', e => keys[e.key] = true);
+        document.addEventListener('keyup', e => keys[e.key] = false);
+
+        gameLoop();
+    </script>
+</body>
+</html>

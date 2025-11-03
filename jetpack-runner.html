@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jetpack Runner</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            display: flex; 
+            flex-direction: column;
+            justify-content: center; 
+            align-items: center; 
+            min-height: 100vh; 
+            background: linear-gradient(135deg, #0F2027 0%, #203A43 50%, #2C5364 100%);
+            font-family: Arial, sans-serif;
+        }
+        canvas { 
+            background: #1a1a2e; 
+            display: block; 
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        #info { color: white; font-size: 24px; font-weight: bold; margin-bottom: 20px; }
+    </style>
+</head>
+<body>
+    <div id="info">Score: 0 | Hold SPACE or Click</div>
+    <canvas id="gameCanvas"></canvas>
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = 800;
+        canvas.height = 600;
+
+        let player = { x: 100, y: 300, radius: 20, vy: 0, jetpackOn: false };
+        let obstacles = [];
+        let score = 0;
+        let frameCount = 0;
+        const gravity = 0.5;
+        const jetpackPower = -0.8;
+
+        function drawPlayer() {
+            ctx.fillStyle = '#FFD700';
+            ctx.beginPath();
+            ctx.arc(player.x, player.y, player.radius, 0, Math.PI * 2);
+            ctx.fill();
+
+            if (player.jetpackOn) {
+                ctx.fillStyle = '#FF4500';
+                for (let i = 0; i < 3; i++) {
+                    ctx.beginPath();
+                    ctx.arc(player.x - 15, player.y + 5 + i * 8, 5 - i, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+
+            ctx.fillStyle = '#000';
+            ctx.fillRect(player.x - 5, player.y - 5, 3, 3);
+            ctx.fillRect(player.x + 2, player.y - 5, 3, 3);
+        }
+
+        function drawObstacles() {
+            ctx.fillStyle = '#8B0000';
+            obstacles.forEach(obs => {
+                ctx.fillRect(obs.x, obs.y, obs.width, obs.height);
+                ctx.strokeStyle = '#FF0000';
+                ctx.lineWidth = 2;
+                ctx.strokeRect(obs.x, obs.y, obs.width, obs.height);
+            });
+        }
+
+        function updatePlayer() {
+            if (player.jetpackOn) {
+                player.vy += jetpackPower;
+            } else {
+                player.vy += gravity;
+            }
+
+            player.vy = Math.max(Math.min(player.vy, 10), -10);
+            player.y += player.vy;
+
+            if (player.y - player.radius < 0) player.y = player.radius;
+            if (player.y + player.radius > canvas.height) {
+                resetGame();
+            }
+        }
+
+        function updateObstacles() {
+            if (frameCount % 100 === 0) {
+                const gap = 200;
+                const topHeight = Math.random() * (canvas.height - gap - 100) + 50;
+                obstacles.push(
+                    { x: canvas.width, y: 0, width: 50, height: topHeight },
+                    { x: canvas.width, y: topHeight + gap, width: 50, height: canvas.height - topHeight - gap }
+                );
+            }
+
+            obstacles.forEach((obs, index) => {
+                obs.x -= 3;
+
+                if (obs.x + obs.width < 0) {
+                    obstacles.splice(index, 1);
+                    if (index % 2 === 0) score++;
+                }
+
+                if (player.x + player.radius > obs.x && player.x - player.radius < obs.x + obs.width &&
+                    player.y + player.radius > obs.y && player.y - player.radius < obs.y + obs.height) {
+                    resetGame();
+                }
+            });
+        }
+
+        function resetGame() {
+            player = { x: 100, y: 300, radius: 20, vy: 0, jetpackOn: false };
+            obstacles = [];
+            score = 0;
+            frameCount = 0;
+        }
+
+        function gameLoop() {
+            ctx.fillStyle = '#1a1a2e';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            ctx.fillStyle = '#fff';
+            for (let i = 0; i < 30; i++) {
+                const x = (frameCount * 2 + i * 50) % canvas.width;
+                ctx.fillRect(x, Math.random() * canvas.height, 2, 2);
+            }
+
+            updatePlayer();
+            updateObstacles();
+            drawObstacles();
+            drawPlayer();
+
+            frameCount++;
+            document.getElementById('info').textContent = `Score: ${score} | Hold SPACE or Click`;
+            requestAnimationFrame(gameLoop);
+        }
+
+        document.addEventListener('keydown', e => {
+            if (e.code === 'Space') player.jetpackOn = true;
+        });
+
+        document.addEventListener('keyup', e => {
+            if (e.code === 'Space') player.jetpackOn = false;
+        });
+
+        canvas.addEventListener('mousedown', () => player.jetpackOn = true);
+        canvas.addEventListener('mouseup', () => player.jetpackOn = false);
+
+        gameLoop();
+    </script>
+</body>
+</html>

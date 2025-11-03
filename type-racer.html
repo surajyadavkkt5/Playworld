@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Type Racer</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            display: flex; 
+            flex-direction: column;
+            justify-content: center; 
+            align-items: center; 
+            min-height: 100vh; 
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            font-family: Arial, sans-serif;
+        }
+        #gameContainer {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            max-width: 900px;
+            width: 90%;
+        }
+        h1 { color: #11998e; text-align: center; margin-bottom: 1rem; }
+        #track {
+            background: #f0f0f0;
+            height: 150px;
+            border-radius: 10px;
+            position: relative;
+            margin: 2rem 0;
+            overflow: hidden;
+        }
+        .car {
+            position: absolute;
+            font-size: 3rem;
+            transition: left 0.3s ease;
+        }
+        #playerCar {
+            bottom: 10px;
+            left: 0;
+        }
+        #sentence {
+            font-size: 1.5rem;
+            padding: 1.5rem;
+            background: #e8f5e9;
+            border-radius: 10px;
+            margin: 1rem 0;
+            line-height: 2;
+            font-family: 'Courier New', monospace;
+        }
+        .typed {
+            background: #4caf50;
+            color: white;
+        }
+        .current {
+            background: #ffd93d;
+        }
+        #inputBox {
+            width: 100%;
+            padding: 1rem;
+            font-size: 1.3rem;
+            border: 3px solid #11998e;
+            border-radius: 10px;
+            font-family: 'Courier New', monospace;
+        }
+        #stats {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 1rem;
+            font-size: 1.1rem;
+        }
+        .finish-line {
+            position: absolute;
+            right: 0;
+            top: 0;
+            bottom: 0;
+            width: 10px;
+            background: repeating-linear-gradient(
+                45deg,
+                #000,
+                #000 10px,
+                #fff 10px,
+                #fff 20px
+            );
+        }
+    </style>
+</head>
+<body>
+    <div id="gameContainer">
+        <h1>🏎️ Type Racer</h1>
+        <div id="track">
+            <div class="finish-line"></div>
+            <div id="playerCar" class="car">🏎️</div>
+        </div>
+        <div id="sentence"></div>
+        <input type="text" id="inputBox" placeholder="Type the sentence above...">
+        <div id="stats">
+            <div>Progress: <span id="progress">0</span>%</div>
+            <div>WPM: <span id="wpm">0</span></div>
+            <div>Accuracy: <span id="accuracy">100</span>%</div>
+        </div>
+    </div>
+
+    <script>
+        const sentences = [
+            'The quick brown fox jumps over the lazy dog',
+            'Practice makes perfect in typing speed',
+            'JavaScript is a powerful programming language',
+            'Type faster to win the race',
+            'Keep your eyes on the screen while typing',
+            'Coding requires patience and practice',
+            'Web development is an exciting career path'
+        ];
+
+        let currentSentence = '';
+        let typedChars = 0;
+        let totalChars = 0;
+        let errors = 0;
+        let startTime = null;
+
+        const sentenceEl = document.getElementById('sentence');
+        const inputBox = document.getElementById('inputBox');
+        const playerCar = document.getElementById('playerCar');
+        const progressEl = document.getElementById('progress');
+        const wpmEl = document.getElementById('wpm');
+        const accuracyEl = document.getElementById('accuracy');
+
+        function loadNewSentence() {
+            currentSentence = sentences[Math.floor(Math.random() * sentences.length)];
+            totalChars = currentSentence.length;
+            typedChars = 0;
+            errors = 0;
+            startTime = null;
+            
+            sentenceEl.innerHTML = currentSentence.split('').map((char, i) => 
+                `<span id="char-${i}">${char}</span>`
+            ).join('');
+            
+            inputBox.value = '';
+            updateDisplay();
+        }
+
+        function updateDisplay() {
+            const progress = Math.round((typedChars / totalChars) * 100);
+            progressEl.textContent = progress;
+            playerCar.style.left = `${progress * 0.85}%`;
+
+            if (startTime) {
+                const timeElapsed = (Date.now() - startTime) / 1000 / 60;
+                const wordsTyped = typedChars / 5;
+                const wpm = Math.round(wordsTyped / timeElapsed);
+                wpmEl.textContent = wpm || 0;
+            }
+
+            const accuracy = Math.round(((typedChars - errors) / typedChars) * 100) || 100;
+            accuracyEl.textContent = accuracy;
+        }
+
+        inputBox.addEventListener('input', (e) => {
+            if (!startTime) startTime = Date.now();
+
+            const typed = e.target.value;
+            typedChars = typed.length;
+
+            let currentErrors = 0;
+            for (let i = 0; i < totalChars; i++) {
+                const charEl = document.getElementById(`char-${i}`);
+                if (i < typed.length) {
+                    if (typed[i] === currentSentence[i]) {
+                        charEl.className = 'typed';
+                        charEl.style.background = '';
+                    } else {
+                        charEl.className = 'typed';
+                        charEl.style.background = '#ff7675';
+                        currentErrors++;
+                    }
+                } else if (i === typed.length) {
+                    charEl.className = 'current';
+                    charEl.style.background = '';
+                } else {
+                    charEl.className = '';
+                    charEl.style.background = '';
+                }
+            }
+            
+            errors = currentErrors;
+
+            if (typed === currentSentence) {
+                setTimeout(() => {
+                    alert(`🏆 You Won! WPM: ${wpmEl.textContent} | Accuracy: ${accuracyEl.textContent}%`);
+                    loadNewSentence();
+                }, 300);
+            }
+
+            updateDisplay();
+        });
+
+        loadNewSentence();
+    </script>
+</body>
+</html>

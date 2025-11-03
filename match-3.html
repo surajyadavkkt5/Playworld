@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Match 3</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            display: flex; 
+            flex-direction: column;
+            justify-content: center; 
+            align-items: center; 
+            min-height: 100vh; 
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: Arial, sans-serif;
+        }
+        #gameContainer {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        h1 { color: #667eea; text-align: center; margin-bottom: 1rem; }
+        #info {
+            text-align: center;
+            font-size: 1.3rem;
+            margin-bottom: 1rem;
+            color: #333;
+        }
+        #grid {
+            display: grid;
+            grid-template-columns: repeat(8, 60px);
+            gap: 5px;
+            background: #f0f0f0;
+            padding: 10px;
+            border-radius: 10px;
+        }
+        .gem {
+            width: 60px;
+            height: 60px;
+            background: white;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .gem:hover {
+            transform: scale(1.1);
+        }
+        .gem.selected {
+            transform: scale(0.9);
+            box-shadow: 0 0 10px #667eea;
+        }
+    </style>
+</head>
+<body>
+    <div id="gameContainer">
+        <h1>💎 Match 3</h1>
+        <div id="info">Score: 0 | Moves: 20</div>
+        <div id="grid"></div>
+    </div>
+
+    <script>
+        const gems = ['🔴', '🟢', '🔵', '🟡', '🟣', '🟠'];
+        let grid = [];
+        let score = 0;
+        let moves = 20;
+        let selected = null;
+
+        function initGrid() {
+            grid = Array(8).fill().map(() => 
+                Array(8).fill().map(() => gems[Math.floor(Math.random() * gems.length)])
+            );
+            renderGrid();
+        }
+
+        function renderGrid() {
+            const gridEl = document.getElementById('grid');
+            gridEl.innerHTML = '';
+            for (let i = 0; i < 8; i++) {
+                for (let j = 0; j < 8; j++) {
+                    const gem = document.createElement('div');
+                    gem.className = 'gem';
+                    gem.textContent = grid[i][j];
+                    gem.dataset.row = i;
+                    gem.dataset.col = j;
+                    gem.addEventListener('click', handleClick);
+                    gridEl.appendChild(gem);
+                }
+            }
+            document.getElementById('info').textContent = `Score: ${score} | Moves: ${moves}`;
+        }
+
+        function handleClick(e) {
+            const row = parseInt(e.target.dataset.row);
+            const col = parseInt(e.target.dataset.col);
+
+            if (!selected) {
+                selected = {row, col};
+                e.target.classList.add('selected');
+            } else {
+                document.querySelector('.selected')?.classList.remove('selected');
+                
+                if (isAdjacent(selected, {row, col})) {
+                    swap(selected, {row, col});
+                    setTimeout(() => {
+                        if (!checkMatches()) {
+                            swap(selected, {row, col});
+                            renderGrid();
+                        } else {
+                            processMatches();
+                            moves--;
+                            if (moves <= 0) {
+                                setTimeout(() => {
+                                    alert(`Game Over! Final Score: ${score}`);
+                                    score = 0;
+                                    moves = 20;
+                                    initGrid();
+                                }, 500);
+                            }
+                        }
+                    }, 100);
+                }
+                selected = null;
+            }
+        }
+
+        function isAdjacent(pos1, pos2) {
+            return (Math.abs(pos1.row - pos2.row) === 1 && pos1.col === pos2.col) ||
+                   (Math.abs(pos1.col - pos2.col) === 1 && pos1.row === pos2.row);
+        }
+
+        function swap(pos1, pos2) {
+            [grid[pos1.row][pos1.col], grid[pos2.row][pos2.col]] = 
+            [grid[pos2.row][pos2.col], grid[pos1.row][pos1.col]];
+            renderGrid();
+        }
+
+        function checkMatches() {
+            const matches = [];
+            
+            for (let i = 0; i < 8; i++) {
+                for (let j = 0; j < 6; j++) {
+                    if (grid[i][j] === grid[i][j+1] && grid[i][j] === grid[i][j+2]) {
+                        matches.push({row: i, col: j}, {row: i, col: j+1}, {row: i, col: j+2});
+                    }
+                }
+            }
+            
+            for (let i = 0; i < 6; i++) {
+                for (let j = 0; j < 8; j++) {
+                    if (grid[i][j] === grid[i+1][j] && grid[i][j] === grid[i+2][j]) {
+                        matches.push({row: i, col: j}, {row: i+1, col: j}, {row: i+2, col: j});
+                    }
+                }
+            }
+            
+            return matches.length > 0;
+        }
+
+        function processMatches() {
+            let foundMatch = true;
+            while (foundMatch) {
+                foundMatch = false;
+                const toRemove = new Set();
+                
+                for (let i = 0; i < 8; i++) {
+                    for (let j = 0; j < 6; j++) {
+                        if (grid[i][j] === grid[i][j+1] && grid[i][j] === grid[i][j+2]) {
+                            toRemove.add(`${i},${j}`);
+                            toRemove.add(`${i},${j+1}`);
+                            toRemove.add(`${i},${j+2}`);
+                            foundMatch = true;
+                        }
+                    }
+                }
+                
+                for (let i = 0; i < 6; i++) {
+                    for (let j = 0; j < 8; j++) {
+                        if (grid[i][j] === grid[i+1][j] && grid[i][j] === grid[i+2][j]) {
+                            toRemove.add(`${i},${j}`);
+                            toRemove.add(`${i+1},${j}`);
+                            toRemove.add(`${i+2},${j}`);
+                            foundMatch = true;
+                        }
+                    }
+                }
+                
+                if (toRemove.size > 0) {
+                    score += toRemove.size * 10;
+                    toRemove.forEach(pos => {
+                        const [i, j] = pos.split(',').map(Number);
+                        grid[i][j] = null;
+                    });
+                    
+                    dropGems();
+                    fillEmpty();
+                }
+            }
+            renderGrid();
+        }
+
+        function dropGems() {
+            for (let j = 0; j < 8; j++) {
+                let empty = 7;
+                for (let i = 7; i >= 0; i--) {
+                    if (grid[i][j] !== null) {
+                        grid[empty][j] = grid[i][j];
+                        if (empty !== i) grid[i][j] = null;
+                        empty--;
+                    }
+                }
+            }
+        }
+
+        function fillEmpty() {
+            for (let i = 0; i < 8; i++) {
+                for (let j = 0; j < 8; j++) {
+                    if (grid[i][j] === null) {
+                        grid[i][j] = gems[Math.floor(Math.random() * gems.length)];
+                    }
+                }
+            }
+        }
+
+        initGrid();
+    </script>
+</body>
+</html>

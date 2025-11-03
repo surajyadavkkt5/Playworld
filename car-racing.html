@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Car Racing 2D</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            display: flex; 
+            flex-direction: column;
+            justify-content: center; 
+            align-items: center; 
+            min-height: 100vh; 
+            background: linear-gradient(135deg, #434343 0%, #000000 100%);
+            font-family: Arial, sans-serif;
+        }
+        canvas { 
+            background: #444; 
+            display: block; 
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+        #info {
+            color: white;
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+    </style>
+</head>
+<body>
+    <div id="info">Score: 0 | Use Arrow Keys</div>
+    <canvas id="gameCanvas"></canvas>
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = 400;
+        canvas.height = 600;
+
+        let player = { x: 175, y: 450, width: 50, height: 80, speed: 5 };
+        let obstacles = [];
+        let score = 0;
+        let roadOffset = 0;
+        let keys = {};
+
+        function drawRoad() {
+            ctx.fillStyle = '#555';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = '#777';
+            ctx.fillRect(50, 0, 300, canvas.height);
+            
+            // Road markings
+            ctx.fillStyle = '#fff';
+            for (let i = -50; i < canvas.height; i += 40) {
+                ctx.fillRect(195, i + roadOffset, 10, 30);
+            }
+            roadOffset += 5;
+            if (roadOffset > 40) roadOffset = 0;
+
+            // Side lines
+            ctx.fillStyle = '#ffff00';
+            ctx.fillRect(50, 0, 5, canvas.height);
+            ctx.fillRect(345, 0, 5, canvas.height);
+        }
+
+        function drawPlayer() {
+            ctx.fillStyle = '#ff0000';
+            ctx.fillRect(player.x, player.y, player.width, player.height);
+            ctx.fillStyle = '#cc0000';
+            ctx.fillRect(player.x + 5, player.y, player.width - 10, 20);
+            ctx.fillStyle = '#000';
+            ctx.fillRect(player.x + 10, player.y + 25, 10, 15);
+            ctx.fillRect(player.x + 30, player.y + 25, 10, 15);
+        }
+
+        function drawObstacles() {
+            ctx.fillStyle = '#0066ff';
+            obstacles.forEach(obs => {
+                ctx.fillRect(obs.x, obs.y, obs.width, obs.height);
+                ctx.fillStyle = '#0044cc';
+                ctx.fillRect(obs.x + 5, obs.y, obs.width - 10, 20);
+                ctx.fillStyle = '#0066ff';
+            });
+        }
+
+        function updatePlayer() {
+            if (keys['ArrowLeft'] && player.x > 55) player.x -= player.speed;
+            if (keys['ArrowRight'] && player.x < 295) player.x += player.speed;
+            if (keys['ArrowUp'] && player.y > 0) player.y -= player.speed;
+            if (keys['ArrowDown'] && player.y < canvas.height - player.height) player.y += player.speed;
+        }
+
+        function updateObstacles() {
+            if (Math.random() < 0.02) {
+                const lanes = [75, 175, 275];
+                obstacles.push({
+                    x: lanes[Math.floor(Math.random() * lanes.length)],
+                    y: -80,
+                    width: 50,
+                    height: 80,
+                    speed: 3 + Math.random() * 2
+                });
+            }
+
+            obstacles.forEach((obs, index) => {
+                obs.y += obs.speed;
+                if (obs.y > canvas.height) {
+                    obstacles.splice(index, 1);
+                    score++;
+                }
+
+                // Collision detection
+                if (player.x < obs.x + obs.width &&
+                    player.x + player.width > obs.x &&
+                    player.y < obs.y + obs.height &&
+                    player.y + player.height > obs.y) {
+                    resetGame();
+                }
+            });
+        }
+
+        function resetGame() {
+            player = { x: 175, y: 450, width: 50, height: 80, speed: 5 };
+            obstacles = [];
+            score = 0;
+        }
+
+        function gameLoop() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            drawRoad();
+            drawPlayer();
+            drawObstacles();
+            updatePlayer();
+            updateObstacles();
+            document.getElementById('info').textContent = `Score: ${score} | Use Arrow Keys`;
+            requestAnimationFrame(gameLoop);
+        }
+
+        document.addEventListener('keydown', e => {
+            if (e.key.startsWith('Arrow')) e.preventDefault();
+            keys[e.key] = true;
+        });
+        document.addEventListener('keyup', e => {
+            if (e.key.startsWith('Arrow')) e.preventDefault();
+            keys[e.key] = false;
+        });
+
+        gameLoop();
+    </script>
+</body>
+</html>

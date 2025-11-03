@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>All Games - PlayWorld</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        .games-list-section {
+            padding: 3rem 0;
+        }
+
+        .page-title {
+            text-align: center;
+            font-size: 2.5rem;
+            color: #6C5CE7;
+            margin-bottom: 2rem;
+        }
+
+        .games-table {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+        }
+
+        .game-item {
+            display: flex;
+            align-items: center;
+            padding: 1.5rem;
+            border-bottom: 1px solid #f0f0f0;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .game-item:last-child {
+            border-bottom: none;
+        }
+
+        .game-item:hover {
+            background: #f8f9fa;
+            transform: translateX(10px);
+        }
+
+        .game-number {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #6C5CE7;
+            margin-right: 2rem;
+            min-width: 40px;
+        }
+
+        .game-emoji {
+            font-size: 3rem;
+            margin-right: 1.5rem;
+        }
+
+        .game-details {
+            flex: 1;
+        }
+
+        .game-name {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #2D3436;
+            margin-bottom: 0.3rem;
+        }
+
+        .game-cat {
+            display: inline-block;
+            padding: 0.3rem 0.8rem;
+            background: #A29BFE;
+            color: white;
+            border-radius: 15px;
+            font-size: 0.9rem;
+            text-transform: capitalize;
+        }
+
+        .play-icon {
+            font-size: 2rem;
+            color: #6C5CE7;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="logo">
+                <a href="index.html" style="text-decoration: none; color: inherit;">
+                    <h1>🎮 PlayWorld</h1>
+                </a>
+            </div>
+            <nav class="nav">
+                <a href="index.html" class="nav-link">Home</a>
+                <a href="games-list.html" class="nav-link active">All Games</a>
+                <a href="about.html" class="nav-link">About</a>
+                <a href="contact.html" class="nav-link">Contact</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Games List Section -->
+    <section class="games-list-section">
+        <div class="container">
+            <h2 class="page-title">🎯 All 31 Games</h2>
+            
+            <div class="games-table" id="gamesList">
+                <!-- Games will be loaded here -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Game Modal -->
+    <div id="gameModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalGameTitle"></h3>
+                <button class="close-btn" id="closeModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <iframe id="gameFrame" frameborder="0" allowfullscreen></iframe>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>Contact: <a href="mailto:surajyadavkkt5@gmail.com" style="color: #FFD93D; text-decoration: none;">surajyadavkkt5@gmail.com</a></p>
+            <p style="margin-top: 0.5rem;"><a href="privacy-policy.html" style="color: #A29BFE; text-decoration: none;">Privacy Policy</a></p>
+        </div>
+    </footer>
+
+    <script src="js/games-data.js"></script>
+    <script>
+        // Render all games in list format
+        const gamesList = document.getElementById('gamesList');
+        
+        gamesData.forEach((game, index) => {
+            const gameItem = document.createElement('div');
+            gameItem.className = 'game-item';
+            gameItem.innerHTML = `
+                <div class="game-number">${index + 1}</div>
+                <div class="game-emoji">${game.emoji}</div>
+                <div class="game-details">
+                    <div class="game-name">${game.title}</div>
+                    <span class="game-cat">${game.category}</span>
+                </div>
+                <div class="play-icon">▶️</div>
+            `;
+            
+            gameItem.addEventListener('click', () => openGame(game));
+            gamesList.appendChild(gameItem);
+        });
+
+        // Modal functions
+        function openGame(game) {
+            const modal = document.getElementById('gameModal');
+            const modalTitle = document.getElementById('modalGameTitle');
+            const gameFrame = document.getElementById('gameFrame');
+
+            modalTitle.textContent = game.title;
+            gameFrame.src = game.file;
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+
+            gameFrame.onload = function() {
+                gameFrame.contentWindow.focus();
+            };
+
+            setTimeout(() => {
+                gameFrame.contentWindow.focus();
+            }, 100);
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('gameModal');
+            const gameFrame = document.getElementById('gameFrame');
+            modal.classList.remove('active');
+            gameFrame.src = '';
+            document.body.style.overflow = 'auto';
+        }
+
+        document.getElementById('closeModal').addEventListener('click', closeModal);
+        
+        document.getElementById('gameModal').addEventListener('click', (e) => {
+            if (e.target.id === 'gameModal') closeModal();
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && document.getElementById('gameModal').classList.contains('active')) {
+                closeModal();
+            }
+        });
+    </script>
+</body>
+</html>

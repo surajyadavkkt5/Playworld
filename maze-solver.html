@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Maze Solver</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            display: flex; 
+            flex-direction: column;
+            justify-content: center; 
+            align-items: center; 
+            min-height: 100vh; 
+            background: linear-gradient(135deg, #667EEA 0%, #764BA2 100%);
+            font-family: Arial, sans-serif;
+        }
+        canvas { 
+            background: #000; 
+            display: block; 
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        #info { color: white; font-size: 24px; font-weight: bold; margin-bottom: 20px; }
+    </style>
+</head>
+<body>
+    <div id="info">Find the Exit! Use Arrow Keys</div>
+    <canvas id="gameCanvas"></canvas>
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const cellSize = 40;
+        const cols = 15;
+        const rows = 15;
+        canvas.width = cols * cellSize;
+        canvas.height = rows * cellSize;
+
+        let player = { x: 0, y: 0 };
+        let exit = { x: cols - 1, y: rows - 1 };
+        let maze = [];
+
+        function generateMaze() {
+            maze = Array(rows).fill().map(() => Array(cols).fill(1));
+            
+            function carve(x, y) {
+                const directions = [[0, -1], [1, 0], [0, 1], [-1, 0]].sort(() => Math.random() - 0.5);
+                maze[y][x] = 0;
+
+                for (let [dx, dy] of directions) {
+                    const nx = x + dx * 2;
+                    const ny = y + dy * 2;
+                    if (nx >= 0 && nx < cols && ny >= 0 && ny < rows && maze[ny][nx] === 1) {
+                        maze[y + dy][x + dx] = 0;
+                        carve(nx, ny);
+                    }
+                }
+            }
+
+            carve(0, 0);
+            maze[0][0] = 0;
+            maze[rows - 1][cols - 1] = 0;
+        }
+
+        function drawMaze() {
+            ctx.fillStyle = '#000';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            for (let y = 0; y < rows; y++) {
+                for (let x = 0; x < cols; x++) {
+                    if (maze[y][x] === 1) {
+                        ctx.fillStyle = '#333';
+                        ctx.fillRect(x * cellSize, y * cellSize, cellSize, cellSize);
+                        ctx.strokeStyle = '#555';
+                        ctx.strokeRect(x * cellSize, y * cellSize, cellSize, cellSize);
+                    } else {
+                        ctx.fillStyle = '#e0e0e0';
+                        ctx.fillRect(x * cellSize, y * cellSize, cellSize, cellSize);
+                    }
+                }
+            }
+        }
+
+        function drawPlayer() {
+            ctx.fillStyle = '#00ff00';
+            ctx.beginPath();
+            ctx.arc(player.x * cellSize + cellSize / 2, player.y * cellSize + cellSize / 2, cellSize / 3, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        function drawExit() {
+            ctx.fillStyle = '#ffd700';
+            ctx.fillRect(exit.x * cellSize + 5, exit.y * cellSize + 5, cellSize - 10, cellSize - 10);
+            ctx.fillStyle = '#ff0000';
+            ctx.font = '30px Arial';
+            ctx.fillText('🚪', exit.x * cellSize + 5, exit.y * cellSize + 35);
+        }
+
+        function movePlayer(dx, dy) {
+            const newX = player.x + dx;
+            const newY = player.y + dy;
+
+            if (newX >= 0 && newX < cols && newY >= 0 && newY < rows && maze[newY][newX] === 0) {
+                player.x = newX;
+                player.y = newY;
+
+                if (player.x === exit.x && player.y === exit.y) {
+                    alert('🎉 You Won! Generating new maze...');
+                    player = { x: 0, y: 0 };
+                    generateMaze();
+                }
+            }
+        }
+
+        function draw() {
+            drawMaze();
+            drawExit();
+            drawPlayer();
+        }
+
+        document.addEventListener('keydown', e => {
+            if (e.key === 'ArrowUp') movePlayer(0, -1);
+            if (e.key === 'ArrowDown') movePlayer(0, 1);
+            if (e.key === 'ArrowLeft') movePlayer(-1, 0);
+            if (e.key === 'ArrowRight') movePlayer(1, 0);
+            draw();
+        });
+
+        generateMaze();
+        draw();
+    </script>
+</body>
+</html>

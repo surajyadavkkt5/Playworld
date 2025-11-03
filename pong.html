@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pong</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            display: flex; 
+            flex-direction: column;
+            justify-content: center; 
+            align-items: center; 
+            min-height: 100vh; 
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            font-family: Arial, sans-serif;
+        }
+        canvas { 
+            background: #000; 
+            display: block; 
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+        #info {
+            color: white;
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+    </style>
+</head>
+<body>
+    <div id="info">Player: 0 | AI: 0</div>
+    <canvas id="gameCanvas"></canvas>
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = 800;
+        canvas.height = 600;
+
+        const paddleWidth = 10, paddleHeight = 100;
+        let player = { x: 10, y: 250, width: paddleWidth, height: paddleHeight, score: 0, dy: 0 };
+        let ai = { x: 780, y: 250, width: paddleWidth, height: paddleHeight, score: 0 };
+        let ball = { x: 400, y: 300, radius: 8, dx: 5, dy: 5 };
+
+        function drawRect(x, y, w, h, color) {
+            ctx.fillStyle = color;
+            ctx.fillRect(x, y, w, h);
+        }
+
+        function drawCircle(x, y, r, color) {
+            ctx.fillStyle = color;
+            ctx.beginPath();
+            ctx.arc(x, y, r, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        function drawNet() {
+            for (let i = 0; i < canvas.height; i += 20) {
+                drawRect(canvas.width / 2 - 2, i, 4, 10, '#444');
+            }
+        }
+
+        function movePaddles() {
+            player.y += player.dy;
+            if (player.y < 0) player.y = 0;
+            if (player.y + player.height > canvas.height) player.y = canvas.height - player.height;
+
+            // AI movement
+            const aiCenter = ai.y + ai.height / 2;
+            if (aiCenter < ball.y - 35) ai.y += 4;
+            else if (aiCenter > ball.y + 35) ai.y -= 4;
+            if (ai.y < 0) ai.y = 0;
+            if (ai.y + ai.height > canvas.height) ai.y = canvas.height - ai.height;
+        }
+
+        function moveBall() {
+            ball.x += ball.dx;
+            ball.y += ball.dy;
+
+            // Top and bottom walls
+            if (ball.y + ball.radius > canvas.height || ball.y - ball.radius < 0) {
+                ball.dy *= -1;
+            }
+
+            // Paddle collisions
+            if (ball.x - ball.radius < player.x + player.width &&
+                ball.y > player.y && ball.y < player.y + player.height) {
+                ball.dx *= -1;
+                ball.dx *= 1.05;
+            }
+
+            if (ball.x + ball.radius > ai.x &&
+                ball.y > ai.y && ball.y < ai.y + ai.height) {
+                ball.dx *= -1;
+                ball.dx *= 1.05;
+            }
+
+            // Scoring
+            if (ball.x - ball.radius < 0) {
+                ai.score++;
+                resetBall();
+            }
+            if (ball.x + ball.radius > canvas.width) {
+                player.score++;
+                resetBall();
+            }
+        }
+
+        function resetBall() {
+            ball.x = canvas.width / 2;
+            ball.y = canvas.height / 2;
+            ball.dx = (Math.random() > 0.5 ? 1 : -1) * 5;
+            ball.dy = (Math.random() * 6 - 3);
+        }
+
+        function draw() {
+            drawRect(0, 0, canvas.width, canvas.height, '#000');
+            drawNet();
+            drawRect(player.x, player.y, player.width, player.height, '#fff');
+            drawRect(ai.x, ai.y, ai.width, ai.height, '#fff');
+            drawCircle(ball.x, ball.y, ball.radius, '#fff');
+            document.getElementById('info').textContent = `Player: ${player.score} | AI: ${ai.score}`;
+        }
+
+        function gameLoop() {
+            movePaddles();
+            moveBall();
+            draw();
+            requestAnimationFrame(gameLoop);
+        }
+
+        document.addEventListener('keydown', e => {
+            if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                player.dy = -6;
+            }
+            if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                player.dy = 6;
+            }
+        });
+
+        document.addEventListener('keyup', e => {
+            if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+                e.preventDefault();
+                player.dy = 0;
+            }
+        });
+
+        gameLoop();
+    </script>
+</body>
+</html>

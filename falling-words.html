@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Falling Words</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            display: flex; 
+            flex-direction: column;
+            justify-content: center; 
+            align-items: center; 
+            min-height: 100vh; 
+            background: linear-gradient(135deg, #FF512F 0%, #DD2476 100%);
+            font-family: Arial, sans-serif;
+        }
+        canvas { 
+            background: #1a1a1a; 
+            display: block; 
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+        #info {
+            color: white;
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+        #inputBox {
+            width: 600px;
+            padding: 15px;
+            font-size: 1.3rem;
+            border: 3px solid #fff;
+            border-radius: 10px;
+            text-align: center;
+            margin-top: 20px;
+            font-family: 'Courier New', monospace;
+        }
+        #inputBox:focus {
+            outline: none;
+            border-color: #FFD93D;
+        }
+    </style>
+</head>
+<body>
+    <div id="info">Score: 0 | Lives: 3 | Type the falling words!</div>
+    <canvas id="gameCanvas"></canvas>
+    <input type="text" id="inputBox" placeholder="Type words here...">
+
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = 600;
+        canvas.height = 500;
+
+        const words = [
+            'code', 'type', 'fast', 'speed', 'game', 'play', 'jump', 'run', 'walk',
+            'think', 'learn', 'practice', 'skill', 'focus', 'quick', 'react', 'move'
+        ];
+
+        let fallingWords = [];
+        let score = 0;
+        let lives = 3;
+        let spawnRate = 2000;
+        let lastSpawn = 0;
+
+        class FallingWord {
+            constructor() {
+                this.text = words[Math.floor(Math.random() * words.length)];
+                this.x = Math.random() * (canvas.width - 100) + 50;
+                this.y = -30;
+                this.speed = 0.5 + Math.random() * 0.5;
+                this.color = `hsl(${Math.random() * 360}, 70%, 60%)`;
+            }
+
+            update() {
+                this.y += this.speed;
+            }
+
+            draw() {
+                ctx.fillStyle = this.color;
+                ctx.font = 'bold 24px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText(this.text, this.x, this.y);
+                
+                ctx.strokeStyle = '#000';
+                ctx.lineWidth = 2;
+                ctx.strokeText(this.text, this.x, this.y);
+            }
+        }
+
+        function spawnWord() {
+            fallingWords.push(new FallingWord());
+        }
+
+        function checkWord(typed) {
+            for (let i = fallingWords.length - 1; i >= 0; i--) {
+                if (fallingWords[i].text === typed.toLowerCase().trim()) {
+                    score += fallingWords[i].text.length * 10;
+                    fallingWords.splice(i, 1);
+                    document.getElementById('inputBox').value = '';
+                    
+                    if (spawnRate > 800) spawnRate -= 50;
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        function gameLoop(timestamp) {
+            ctx.fillStyle = '#1a1a1a';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            if (!lastSpawn) lastSpawn = timestamp;
+            
+            if (timestamp - lastSpawn > spawnRate) {
+                spawnWord();
+                lastSpawn = timestamp;
+            }
+
+            for (let i = fallingWords.length - 1; i >= 0; i--) {
+                fallingWords[i].update();
+                fallingWords[i].draw();
+
+                if (fallingWords[i].y > canvas.height) {
+                    fallingWords.splice(i, 1);
+                    lives--;
+                    if (lives <= 0) {
+                        alert(`Game Over! Final Score: ${score}`);
+                        score = 0;
+                        lives = 3;
+                        fallingWords = [];
+                        spawnRate = 2000;
+                        lastSpawn = 0;
+                    }
+                }
+            }
+
+            document.getElementById('info').textContent = `Score: ${score} | Lives: ${lives} | Type the falling words!`;
+            requestAnimationFrame(gameLoop);
+        }
+
+        document.getElementById('inputBox').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                checkWord(e.target.value);
+            }
+        });
+
+        requestAnimationFrame(gameLoop);
+    </script>
+</body>
+</html>

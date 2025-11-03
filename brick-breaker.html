@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Brick Breaker</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            display: flex; 
+            flex-direction: column;
+            justify-content: center; 
+            align-items: center; 
+            min-height: 100vh; 
+            background: linear-gradient(135deg, #FC466B 0%, #3F5EFB 100%);
+            font-family: Arial, sans-serif;
+        }
+        canvas { 
+            background: #000; 
+            display: block; 
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+        #info {
+            color: white;
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div id="info">Score: 0 | Lives: 3</div>
+    <canvas id="gameCanvas"></canvas>
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = 480;
+        canvas.height = 600;
+
+        let paddle = { x: 200, y: 560, width: 80, height: 10, speed: 7 };
+        let ball = { x: 240, y: 300, radius: 8, dx: 4, dy: -4 };
+        let bricks = [];
+        let score = 0;
+        let lives = 3;
+        let keys = {};
+
+        const brickRowCount = 5;
+        const brickColumnCount = 8;
+        const brickWidth = 55;
+        const brickHeight = 20;
+        const brickPadding = 5;
+        const brickOffsetTop = 50;
+        const brickOffsetLeft = 10;
+
+        const colors = ['#FF6B6B', '#4ECDC4', '#45B7D1', '#FFA07A', '#98D8C8'];
+
+        function createBricks() {
+            bricks = [];
+            for (let c = 0; c < brickColumnCount; c++) {
+                for (let r = 0; r < brickRowCount; r++) {
+                    bricks.push({
+                        x: c * (brickWidth + brickPadding) + brickOffsetLeft,
+                        y: r * (brickHeight + brickPadding) + brickOffsetTop,
+                        status: 1,
+                        color: colors[r]
+                    });
+                }
+            }
+        }
+
+        function drawBricks() {
+            bricks.forEach(brick => {
+                if (brick.status === 1) {
+                    ctx.fillStyle = brick.color;
+                    ctx.fillRect(brick.x, brick.y, brickWidth, brickHeight);
+                    ctx.strokeStyle = '#fff';
+                    ctx.strokeRect(brick.x, brick.y, brickWidth, brickHeight);
+                }
+            });
+        }
+
+        function drawPaddle() {
+            ctx.fillStyle = '#00ff00';
+            ctx.fillRect(paddle.x, paddle.y, paddle.width, paddle.height);
+        }
+
+        function drawBall() {
+            ctx.fillStyle = '#fff';
+            ctx.beginPath();
+            ctx.arc(ball.x, ball.y, ball.radius, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        function updatePaddle() {
+            if (keys['ArrowLeft'] && paddle.x > 0) paddle.x -= paddle.speed;
+            if (keys['ArrowRight'] && paddle.x < canvas.width - paddle.width) paddle.x += paddle.speed;
+        }
+
+        function updateBall() {
+            ball.x += ball.dx;
+            ball.y += ball.dy;
+
+            if (ball.x + ball.radius > canvas.width || ball.x - ball.radius < 0) ball.dx *= -1;
+            if (ball.y - ball.radius < 0) ball.dy *= -1;
+
+            if (ball.y + ball.radius > paddle.y &&
+                ball.x > paddle.x && ball.x < paddle.x + paddle.width) {
+                ball.dy *= -1;
+            }
+
+            if (ball.y + ball.radius > canvas.height) {
+                lives--;
+                if (lives === 0) {
+                    lives = 3;
+                    score = 0;
+                    createBricks();
+                }
+                ball.x = 240;
+                ball.y = 300;
+                ball.dx = 4;
+                ball.dy = -4;
+            }
+
+            bricks.forEach(brick => {
+                if (brick.status === 1) {
+                    if (ball.x > brick.x && ball.x < brick.x + brickWidth &&
+                        ball.y > brick.y && ball.y < brick.y + brickHeight) {
+                        ball.dy *= -1;
+                        brick.status = 0;
+                        score += 10;
+                    }
+                }
+            });
+        }
+
+        function gameLoop() {
+            ctx.fillStyle = '#000';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            drawBricks();
+            drawPaddle();
+            drawBall();
+            updatePaddle();
+            updateBall();
+
+            document.getElementById('info').textContent = `Score: ${score} | Lives: ${lives}`;
+            requestAnimationFrame(gameLoop);
+        }
+
+        document.addEventListener('keydown', e => keys[e.key] = true);
+        document.addEventListener('keyup', e => keys[e.key] = false);
+
+        createBricks();
+        gameLoop();
+    </script>
+</body>
+</html>
